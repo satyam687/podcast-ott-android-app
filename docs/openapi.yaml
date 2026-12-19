@@ -1,0 +1,268 @@
+openapi: 3.1.0
+info:
+  title: Podcast OTT Platform API
+  version: 1.0.0
+  description: >
+    REST API contract for the Android Podcast OTT application supporting show
+    discovery, search, offline download leases, favourites, personal playlists,
+    playback progress sync, and free-trial-to-subscription access controls.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string }
+        message: { type: string }
+        details: { type: object }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        role: { type: string, enum: [listener, admin] }
+        hasUsedTrial: { type: boolean }
+        entitlement:
+          $ref: '#/components/schemas/EntitlementStatus'
+    EntitlementStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [FREE, FREE_TRIAL, ACTIVE, GRACE_PERIOD, CANCELLED_PENDING_END, EXPIRED, REVOKED]
+        hasPremiumAccess: { type: boolean }
+        isTrial: { type: boolean }
+        trialEligible: { type: boolean }
+        planId: { type: string, nullable: true }
+        currentPeriodEnd: { type: string, format: date-time, nullable: true }
+        autoRenew: { type: boolean }
+    Episode:
+      type: object
+      properties:
+        id: { type: string }
+        showId: { type: string }
+        showTitle: { type: string }
+        seasonNo: { type: integer }
+        episodeNo: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        durationSec: { type: integer }
+        accessTier: { type: string, enum: [FREE, LOCKED] }
+        canPlay: { type: boolean }
+        canDownload: { type: boolean }
+        lockReason: { type: string, nullable: true }
+        previewUrl: { type: string, nullable: true }
+        publishedAt: { type: string, format: date-time }
+    Show:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        host: { type: string }
+        description: { type: string }
+        coverUrl: { type: string }
+        language: { type: string }
+        isFeatured: { type: boolean }
+        categories:
+          type: array
+          items: { type: string }
+        episodeCount: { type: integer }
+paths:
+  /health:
+    get:
+      security: []
+      summary: Service health check
+      responses:
+        '200': { description: OK }
+  /v1/auth/register:
+    post:
+      security: []
+      summary: Register a listener account
+      responses:
+        '201': { description: Account created with access & refresh tokens }
+  /v1/auth/login:
+    post:
+      security: []
+      summary: Authenticate with email & password
+      responses:
+        '200': { description: Authenticated }
+  /v1/auth/refresh:
+    post:
+      security: []
+      summary: Rotate refresh token and issue new access token
+      responses:
+        '200': { description: New token pair }
+  /v1/me:
+    get:
+      summary: Current user profile and verified entitlement status
+      responses:
+        '200': { description: User profile }
+  /v1/home:
+    get:
+      security: []
+      summary: Curated home feed (featured, trending, latest, categories, continue listening)
+      responses:
+        '200': { description: Home feed payload }
+  /v1/categories:
+    get:
+      security: []
+      summary: List show categories
+      responses:
+        '200': { description: Category list }
+  /v1/shows:
+    get:
+      security: []
+      summary: Browse shows with optional category filter
+      responses:
+        '200': { description: Show list }
+  /v1/shows/{id}:
+    get:
+      security: []
+      summary: Show detail with access-annotated episodes
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Show detail }
+  /v1/search:
+    get:
+      security: []
+      summary: Search shows and episodes with filters
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: tier
+          schema: { type: string, enum: [FREE, LOCKED] }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [newest, popular] }
+      responses:
+        '200': { description: Matching shows and episodes }
+  /v1/episodes/{id}/stream-url:
+    post:
+      summary: Request short-lived signed streaming URL (enforces entitlement)
+      responses:
+        '200': { description: Signed stream URL + expiry }
+        '403': { description: PAYWALL_REQUIRED }
+  /v1/episodes/{id}/download-lease:
+    post:
+      summary: Issue signed offline download lease and AES content key
+      responses:
+        '200': { description: Download URL, lease token, key, expiry }
+        '403': { description: PAYWALL_REQUIRED }
+  /v1/episodes/{id}/progress:
+    put:
+      summary: Save episode playback position
+      responses:
+        '200': { description: Saved }
+  /v1/continue-listening:
+    get:
+      summary: In-progress episodes for the current user
+      responses:
+        '200': { description: Continue listening list }
+  /v1/favourites:
+    get:
+      summary: List favourite shows and episodes
+      responses:
+        '200': { description: Favourites }
+    post:
+      summary: Add a show or episode to favourites
+      responses:
+        '201': { description: Added }
+  /v1/favourites/{entityType}/{entityId}:
+    delete:
+      summary: Remove from favourites
+      responses:
+        '200': { description: Removed }
+  /v1/playlists:
+    get:
+      summary: List user playlists
+      responses:
+        '200': { description: Playlists }
+    post:
+      summary: Create playlist
+      responses:
+        '201': { description: Created }
+  /v1/playlists/{id}:
+    get:
+      summary: Get playlist with ordered episodes
+      responses:
+        '200': { description: Playlist detail }
+    patch:
+      summary: Rename or update playlist description
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Delete playlist
+      responses:
+        '200': { description: Deleted }
+  /v1/playlists/{id}/items:
+    post:
+      summary: Add episode to playlist
+      responses:
+        '201': { description: Added }
+  /v1/playlists/{id}/items/{episodeId}:
+    delete:
+      summary: Remove episode from playlist
+      responses:
+        '200': { description: Removed }
+  /v1/playlists/{id}/reorder:
+    put:
+      summary: Reorder playlist items
+      responses:
+        '200': { description: Reordered }
+  /v1/subscription/plans:
+    get:
+      security: []
+      summary: Available subscription plans and trial offer info
+      responses:
+        '200': { description: Plans list }
+  /v1/subscription/status:
+    get:
+      summary: Verified subscription & entitlement status
+      responses:
+        '200': { description: Entitlement status }
+  /v1/subscription/verify-play-purchase:
+    post:
+      summary: Verify Google Play purchase token (or dev trial sandbox token)
+      responses:
+        '200': { description: Updated entitlement status }
+  /v1/webhooks/google-play-rtdn:
+    post:
+      security: []
+      summary: Google Cloud Pub/Sub Real-time Developer Notification webhook
+      responses:
+        '200': { description: Processed idempotently }
+  /v1/admin/shows:
+    post:
+      summary: Create a show (admin only)
+      responses:
+        '201': { description: Created }
+  /v1/admin/episodes:
+    post:
+      summary: Create an episode (admin only)
+      responses:
+        '201': { description: Created }
+  /v1/admin/episodes/{id}:
+    patch:
+      summary: Update episode metadata or FREE/LOCKED tier (admin only)
+      responses:
+        '200': { description: Updated }

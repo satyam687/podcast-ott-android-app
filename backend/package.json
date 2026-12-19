@@ -1,0 +1,15 @@
+{
+  "name": "podcast-ott-backend",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js 22 REST API for the Android Podcast OTT App (SQLite dev DB + PostgreSQL production schema)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/api.test.js"
+  }
+}

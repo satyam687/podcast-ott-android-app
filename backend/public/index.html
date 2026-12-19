@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b12" />
+  <title>SoundWave OTT — Mobile Podcast App</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="mode-mobile">
+  <!-- Desktop quick mode switch (hidden on actual phones) -->
+  <div class="desktop-frame-bar">
+    <div class="dfb-brand"><span class="dfb-dot"></span> SoundWave OTT <span>Live Mobile Preview</span></div>
+    <div class="dfb-controls">
+      <button id="toggle-frame-btn" class="dfb-btn">Switch to Wide View</button>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Top App Bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="back-btn" class="icon-btn hidden" aria-label="Go back">←</button>
+        <div>
+          <div class="app-logo" id="header-title">SoundWave</div>
+          <div class="app-subtitle" id="header-sub">Audio OTT</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="plan-pill" class="plan-pill" title="Manage subscription">FREE</button>
+        <button id="quick-switch-btn" class="avatar-btn" title="Switch account">G</button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main" id="app-main">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active"></section>
+
+      <!-- SEARCH VIEW -->
+      <section id="view-search" class="view"></section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view"></section>
+
+      <!-- PROFILE / ADMIN VIEW -->
+      <section id="view-profile" class="view"></section>
+
+      <!-- SHOW DETAIL VIEW -->
+      <section id="view-show" class="view"></section>
+
+      <!-- PLAYLIST DETAIL VIEW -->
+      <section id="view-playlist" class="view"></section>
+    </main>
+
+    <!-- Mini Player Floating Bar -->
+    <div id="mini-player" class="mini-player hidden">
+      <div class="mini-progress"><div id="mini-progress-fill" class="mini-progress-fill"></div></div>
+      <img id="mini-cover" class="mini-cover" alt="" />
+      <div class="mini-info" id="mini-open-btn">
+        <div id="mini-title" class="mini-title">—</div>
+        <div id="mini-show" class="mini-show">—</div>
+      </div>
+      <button id="mini-play-btn" class="mini-ctrl" aria-label="Play or pause">▶</button>
+      <button id="mini-next-btn" class="mini-ctrl" aria-label="Next">⏭</button>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-tab active" data-tab="home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" data-tab="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="nav-tab" data-tab="library">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5a1 1 0 0 1 1-1h2v16H5a1 1 0 0 1-1-1zm6 1V4h2v16zm5.5-15.5 4.2 14.5-1.9.6-4.2-14.5z"/></svg>
+        <span>Library</span>
+      </button>
+      <button class="nav-tab" data-tab="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Full-Screen Player Sheet -->
+    <div id="full-player" class="sheet hidden" role="dialog" aria-label="Now Playing">
+      <div class="sheet-handle"></div>
+      <div class="fp-header">
+        <button id="fp-close-btn" class="icon-btn">⌄</button>
+        <div class="fp-kicker">NOW PLAYING</div>
+        <button id="fp-queue-btn" class="icon-btn" title="Playback queue">☰</button>
+      </div>
+      <div class="fp-artwork-wrap">
+        <img id="fp-cover" class="fp-cover" alt="Episode cover" />
+        <div id="fp-eq" class="eq-bars paused">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="fp-meta">
+        <div>
+          <div id="fp-badge" class="badge badge-free">FREE</div>
+          <h2 id="fp-title">Episode Title</h2>
+          <p id="fp-show">Show Name</p>
+        </div>
+        <button id="fp-fav-btn" class="icon-btn heart-btn" title="Favourite">♡</button>
+      </div>
+
+      <div class="fp-seek">
+        <input id="fp-slider" type="range" min="0" max="100" value="0" step="0.1" />
+        <div class="fp-times">
+          <span id="fp-time-cur">0:00</span>
+          <span id="fp-time-tot">0:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls">
+        <button id="fp-rew-btn" class="fp-sec-btn">-15s</button>
+        <button id="fp-prev-btn" class="fp-sec-btn">⏮</button>
+        <button id="fp-play-btn" class="fp-play-btn">▶</button>
+        <button id="fp-next-btn" class="fp-sec-btn">⏭</button>
+        <button id="fp-fwd-btn" class="fp-sec-btn">+30s</button>
+      </div>
+
+      <div class="fp-tools">
+        <button id="fp-speed-btn" class="chip-btn">1.0x</button>
+        <button id="fp-sleep-btn" class="chip-btn">Sleep: Off</button>
+        <button id="fp-dl-btn" class="chip-btn">Download</button>
+        <button id="fp-pl-btn" class="chip-btn">+ Playlist</button>
+      </div>
+
+      <div id="fp-queue-drawer" class="queue-drawer hidden">
+        <div class="queue-title">Up Next Queue <button id="queue-clear-btn" class="text-btn">Close</button></div>
+        <div id="queue-list"></div>
+      </div>
+    </div>
+
+    <!-- Paywall Modal Sheet -->
+    <div id="paywall-sheet" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="paywall-glow"></div>
+        <div class="badge badge-locked">SOUNDWAVE ALL-ACCESS</div>
+        <h2 id="pw-title">Unlock every locked episode</h2>
+        <p id="pw-sub" class="muted">Start your free trial today. Cancel anytime inside Google Play.</p>
+        <div id="pw-plans" class="plan-cards"></div>
+        <ul class="pw-perks">
+          <li>✓ Unlimited access to all subscriber-only shows & finales</li>
+          <li>✓ Encrypted offline downloads with instant lease refresh</li>
+          <li>✓ Sync favourites, playlists & resume position across devices</li>
+        </ul>
+        <button id="pw-cta-btn" class="primary-btn full-w">Start Free Trial</button>
+        <button id="pw-close-btn" class="ghost-btn full-w">Maybe later</button>
+      </div>
+    </div>
+
+    <!-- Add To Playlist Modal -->
+    <div id="playlist-picker" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <h3>Add to Playlist</h3>
+        <div id="pl-picker-list" class="stack-sm"></div>
+        <div class="inline-form">
+          <input id="pl-picker-new" type="text" placeholder="Create new playlist..." />
+          <button id="pl-picker-create" class="primary-btn">Add</button>
+        </div>
+        <button id="pl-picker-close" class="ghost-btn full-w">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Quick Account Switcher Modal -->
+    <div id="account-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <h3>Switch Demo Account</h3>
+        <p class="muted">Test how access controls adapt live between user tiers.</p>
+        <div class="stack-sm" id="account-options"></div>
+        <button id="account-modal-close" class="ghost-btn full-w">Close</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <audio id="audio-el" preload="metadata"></audio>
+  <script src="/app.js"></script>
+</body>
+</html>
