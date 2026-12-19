@@ -1,3 +1,12 @@
+
+<img width="1015" height="593" alt="Screenshot 2026-12-19 145959" src="https://github.com/user-attachments/assets/82270b69-2920-4e09-ad44-58876163b317" />
+
+
+
+
+
+
+
 # SoundWave OTT — Android Podcast OTT Platform
 
 Full starter implementation of an Android audio OTT platform for podcasts and on-demand shows, featuring:
